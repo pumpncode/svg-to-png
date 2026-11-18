@@ -78,14 +78,48 @@ const setViewport = async ({
 };
 
 /**
- * Converts an SVG file to a PNG file.
+ * @param {object} options
+ * @param {number} options.height
+ * @param {Page} options.page
+ * @param {number} [options.resizeHeight]
+ * @param {number} [options.resizeWidth]
+ * @param {number} options.width
+ * @returns {Promise<Uint8Array>}
+ */
+const capturePage = async (options) => {
+	const { page } = options;
+
+	await setViewport(options);
+
+	await page.unsafelyGetCelestialBindings().Emulation.setDefaultBackgroundColorOverride({
+		color: {
+			r: 0,
+			a: 0,
+			g: 0,
+			b: 0
+		}
+	});
+
+	const imageContent = await page.screenshot({
+		captureBeyondViewport: false,
+		format: "png",
+		fromSurface: true
+	});
+
+	await page.close();
+
+	return imageContent;
+};
+
+/**
+ * Converts an SVG to a PNG.
  *
  * @param {object} options - The options object.
- * @param {string} options.svgPathOrText - The path to the SVG file.
- * @param {string} options.pngPath - The path to the PNG file.
+ * @param {string} options.svgPathOrText - The path to the SVG file, or the SVG code itself.
+ * @param {string} [options.pngPath] - The path to write the PNG file to; without it, nothing is written.
  * @param {number} [options.resizeWidth] - The width to resize the SVG to in pixels.
  * @param {number} [options.resizeHeight] - The height to resize the SVG to in pixels.
- * @returns {Promise<void>} - A promise that resolves when the PNG file has been created.
+ * @returns {Promise<Uint8Array>} - The PNG's bytes.
  * @example
  */
 const svgToPng = async ({
@@ -153,7 +187,7 @@ const svgToPng = async ({
 	});
 
 	if (width !== undefined && height !== undefined) {
-		await setViewport({
+		const imageContent = await capturePage({
 			height,
 			page,
 			resizeHeight,
@@ -161,32 +195,18 @@ const svgToPng = async ({
 			width
 		});
 
-		const celestial = page.unsafelyGetCelestialBindings();
+		await browser.close();
 
-		await celestial.Emulation.setDefaultBackgroundColorOverride({
-			color: {
-				r: 0,
-				a: 0,
-				g: 0,
-				b: 0
-			}
-		});
+		if (pngPath !== undefined) {
+			await writeFile(pngPath, imageContent);
+		}
 
-		const imageContent = await page.screenshot({
-			captureBeyondViewport: false,
-			format: "png",
-			fromSurface: true
-		});
-
-		await page.close();
-
-		await writeFile(pngPath, imageContent);
-	}
-	else {
-		throw new Error("SVG viewBox attribute is missing or malformed");
+		return imageContent;
 	}
 
 	await browser.close();
+
+	throw new Error("SVG viewBox attribute is missing or malformed");
 };
 
 export default svgToPng;

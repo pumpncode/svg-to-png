@@ -33,12 +33,13 @@ deno task svg-to-png -i input.svg -o output.png --width 512 --height 512
 ```javascript
 import svgToPng from "@pumpn/svg-to-png";
 
-await svgToPng("input.svg", "output.png");
+// Write a PNG file
+await svgToPng({ svgPathOrText: "input.svg", pngPath: "output.png" });
 
-// With options
-await svgToPng("input.svg", "output.png", {
-  resizeWidth: 512,
-  resizeHeight: 512
+// Get the PNG's bytes, from a file or from SVG code, without writing anything
+const bytes = await svgToPng({
+  svgPathOrText: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>",
+  resizeWidth: 512
 });
 ```
 

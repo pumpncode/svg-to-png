@@ -17,7 +17,7 @@ const {
 	}
 } = await new Command()
 	.name("svg-to-png")
-	.version("0.2.2")
+	.version("0.3.0")
 	.description("Convert an SVG to a PNG")
 	.option(
 		"-i, --input <input:string>",
