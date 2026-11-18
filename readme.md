@@ -38,15 +38,13 @@ await svgToPng("input.svg", "output.png");
 // With options
 await svgToPng("input.svg", "output.png", {
   resizeWidth: 512,
-  resizeHeight: 512,
-  compress: true // uses oxipng (default: true)
+  resizeHeight: 512
 });
 ```
 
 ## Requirements
 
 - [Deno](https://deno.land) 2.0+
-- [oxipng](https://github.com/shssoichiro/oxipng) (optional, for PNG compression)
 
 ## License
 

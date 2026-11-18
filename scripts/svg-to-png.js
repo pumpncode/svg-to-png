@@ -10,7 +10,10 @@ const {
 
 const {
 	options: {
-		height, input, output, width
+		height,
+		input,
+		output,
+		width
 	}
 } = await new Command()
 	.name("svg-to-png")
@@ -36,13 +39,9 @@ const {
 	)
 	.parse(args);
 
-await svgToPng(
-	resolve(input),
-	resolve(output),
-	width || height
-		? {
-			resizeHeight: height || null,
-			resizeWidth: width || null
-		}
-		: undefined
-);
+await svgToPng({
+	pngPath: resolve(output),
+	resizeHeight: height,
+	resizeWidth: width,
+	svgPathOrText: resolve(input)
+});
