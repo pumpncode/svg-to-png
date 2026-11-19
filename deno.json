@@ -1,6 +1,6 @@
 {
 	"name": "@pumpn/svg-to-png",
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"license": "0BSD",
 	"exports": {
 		".": "./svg-to-png.js",

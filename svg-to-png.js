@@ -4,7 +4,7 @@
  * This module provides a default exported function to convert an SVG file to a PNG file.
  */
 
-import { toFileUrl } from "@std/path";
+import { resolve, toFileUrl } from "@std/path";
 
 import { launch } from "@astral/astral";
 
@@ -76,6 +76,22 @@ const setViewport = async ({
 };
 
 /**
+ * @param {string} svgPathOrText
+ * @returns {Promise<URL>}
+ */
+const readSvgFileUrl = async (svgPathOrText) => {
+	if (svgPathOrText.trimStart().startsWith("<")) {
+		const temporarySvgFilePath = await makeTempFile({ suffix: ".svg" });
+
+		await writeTextFile(temporarySvgFilePath, svgPathOrText);
+
+		return toFileUrl(temporarySvgFilePath);
+	}
+
+	return toFileUrl(resolve(svgPathOrText));
+};
+
+/**
  * @param {object} options
  * @param {number} options.height
  * @param {Page} options.page
@@ -113,7 +129,7 @@ const capturePage = async (options) => {
  * Converts an SVG to a PNG.
  *
  * @param {object} options - The options object.
- * @param {string} options.svgPathOrText - The path to the SVG file, or the SVG code itself.
+ * @param {string} options.svgPathOrText - The path to the SVG file, absolute or relative to the working directory, or the SVG code itself, which starts with `<`.
  * @param {string} [options.pngPath] - The path to write the PNG file to; without it, nothing is written.
  * @param {number} [options.resizeWidth] - The width to resize the SVG to in pixels.
  * @param {number} [options.resizeHeight] - The height to resize the SVG to in pixels.
@@ -126,18 +142,7 @@ const svgToPng = async ({
 	resizeWidth,
 	svgPathOrText
 }) => {
-	let svgFileUrl;
-
-	try {
-		svgFileUrl = toFileUrl(svgPathOrText);
-	}
-	catch {
-		const temporarySvgFilePath = await makeTempFile({ suffix: ".svg" });
-
-		await writeTextFile(temporarySvgFilePath, svgPathOrText);
-
-		svgFileUrl = toFileUrl(temporarySvgFilePath);
-	}
+	const svgFileUrl = await readSvgFileUrl(svgPathOrText);
 
 	const browser = await launch();
 
